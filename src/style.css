@@ -1,0 +1,88 @@
+@import 'github-markdown-css/github-markdown.css';
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+#app {
+  height: 100%;
+}
+
+.preview-col {
+  background: var(--el-bg-color-page, #fff);
+}
+
+.markdown-body {
+  color: var(--el-text-color-regular, #606266);
+}
+
+.toc {
+  background: var(--el-bg-color-page, #fff);
+}
+
+.dark .preview-col {
+  background: var(--el-bg-color-page);
+}
+
+.dark .markdown-body {
+  background-color: transparent !important;
+  color: var(--el-text-color-regular) !important;
+}
+
+.dark .markdown-body h1,
+.dark .markdown-body h2,
+.dark .markdown-body h3,
+.dark .markdown-body h4,
+.dark .markdown-body h5,
+.dark .markdown-body h6 {
+  color: var(--el-text-color-primary) !important;
+}
+
+.dark .markdown-body p,
+.dark .markdown-body li {
+  color: var(--el-text-color-regular) !important;
+}
+
+.dark .markdown-body a {
+  color: var(--el-color-primary) !important;
+}
+
+.dark .markdown-body blockquote {
+  color: var(--el-text-color-secondary) !important;
+}
+
+.dark .markdown-body table {
+  color: var(--el-text-color-regular) !important;
+}
+
+.dark .markdown-body th,
+.dark .markdown-body td {
+  border-color: var(--el-border-color-lighter) !important;
+}
+
+.dark .markdown-body th {
+  color: var(--el-text-color-primary) !important;
+}
+
+.dark .markdown-body pre,
+.dark .markdown-body code {
+  background-color: rgba(0, 0, 0, 0.3) !important;
+  color: var(--el-text-color-primary) !important;
+}
+
+.dark .markdown-body hr {
+  border-top-color: var(--el-border-color-lighter) !important;
+}
+
+.dark .toc-link {
+  color: var(--el-text-color-regular) !important;
+}
+
+.dark .toc {
+  background: var(--el-bg-color-page);
+}

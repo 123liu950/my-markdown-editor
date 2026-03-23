@@ -1,0 +1,96 @@
+# ========================== 操作系统通用垃圾文件 ==========================
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN
+*.lnk
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ========================== 编辑器/IDE 配置 (含 Cursor/VS Code) ==========================
+# Cursor/VS Code
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.cursor/
+# 其他编辑器（可选保留，按需删除）
+.idea/
+*.iml
+*.swp
+*.swo
+*.sublime-*
+
+# ========================== Node 通用 (Vue3 + Node 服务共用) ==========================
+# 依赖包（核心，必须忽略）
+node_modules/
+# 日志文件
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+# 包管理器锁文件（根据项目使用的工具保留1个即可，这里全部忽略，也可按需放开）
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+# 构建产物/临时文件
+*.tgz
+*.tmp
+*.cache
+# node 进程文件
+*.pid
+*.seed
+*.pid.lock
+
+# ========================== Vue3 前端专属 ==========================
+# 构建输出目录（Vite 或 Vue CLI）
+dist/
+build/
+# Vite 临时文件
+.vite/
+# Vue CLI 配置缓存
+.vue-cli/
+# 本地环境配置（包含密钥/端口等敏感信息）
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+# 类型声明自动生成文件
+types/generated/
+# 单元测试/端到端测试临时文件
+coverage/
+cypress/videos/
+cypress/screenshots/
+# node_modules
+node_modules/
+
+# ========================== Node 服务端专属 ==========================
+# 服务端日志（自定义日志目录，根据项目实际路径调整）
+logs/
+# 服务端环境配置（敏感信息）
+config/local.js
+config/prod.js
+# PM2 进程管理配置（若使用 PM2 部署）
+pm2.config.js
+pm2.log/
+# 上传文件目录（用户上传的静态文件，不纳入版本控制）
+uploads/
+# 数据库文件（若使用本地数据库如 SQLite）
+*.db
+*.sqlite3
+# 编译后的 js 文件（若使用 TypeScript 写 Node 服务）
+dist-server/
+lib/
