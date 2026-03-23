@@ -3,19 +3,13 @@
     <transition name="preview-switch" mode="out-in">
       <el-skeleton v-if="loading" :rows="12" animated />
       <div v-else class="preview-layout">
-        <div class="content">
+        <div class="content" @mouseenter="onContentHover(true)" @mouseleave="onContentHover(false)">
           <div class="markdown-body" v-html="html"></div>
         </div>
 
         <div v-if="headings.length" class="toc" :class="{ collapsed: !tocExpanded }">
-          <div class="toc-header">
+          <div class="toc-items" v-show="tocExpanded">
             <div class="toc-title">目录</div>
-            <button class="toc-toggle" type="button" @click="toggleToc">
-              {{ tocExpanded ? '收起' : '展开' }}
-            </button>
-          </div>
-
-          <div v-show="tocExpanded" class="toc-items">
             <div
               v-for="h in headings"
               :key="h.id"
@@ -27,6 +21,9 @@
               </button>
             </div>
           </div>
+          <button class="toc-toggle-btn" type="button" @click="toggleToc" :title="tocExpanded ? '收起目录' : '展开目录'">
+            {{ tocExpanded ? '»' : '«' }}
+          </button>
         </div>
       </div>
     </transition>
@@ -71,6 +68,13 @@ function toggleToc() {
   tocExpanded.value = !tocExpanded.value
 }
 
+function onContentHover(isHover) {
+  const content = document.querySelector('.preview .content')
+  if (content) {
+    content.classList.toggle('show-scrollbar', isHover)
+  }
+}
+
 onBeforeUnmount(() => {
   if (renderTimer) clearTimeout(renderTimer)
 })
@@ -88,60 +92,42 @@ onBeforeUnmount(() => {
 }
 
 .toc {
-  width: 200px;
-  padding: 12px 8px;
-  border-left: 1px solid var(--el-border-color-lighter, #ebeef5);
-  overflow: auto;
   position: absolute;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
   max-height: 80vh;
-  flex-shrink: 0;
   z-index: 20;
-  transition: width 0.2s ease, padding 0.2s ease;
+  display: flex;
+  transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .toc.collapsed {
-  width: 44px;
-  padding: 12px 4px;
+  right: 0;
 }
 
-.preview-switch-enter-active,
-.preview-switch-leave-active {
-  transition: opacity 0.15s ease, transform 0.15s ease;
+.toc-items {
+  width: 200px;
+  padding: 16px 12px;
+  background: var(--app-bg-primary);
+  border-left: 1px solid var(--app-border);
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-shrink: 0;
 }
 
-.preview-switch-enter-from,
-.preview-switch-leave-to {
-  opacity: 0;
-  transform: translateY(4px);
-}
-
-.toc-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 8px;
+.toc.collapsed .toc-items {
+  display: none;
 }
 
 .toc-title {
   font-weight: 600;
-  color: var(--el-text-color-secondary, #909399);
-}
-
-.toc.collapsed .toc-title {
-  display: none;
-}
-
-.toc-toggle {
-  border: 0;
-  background: transparent;
-  color: var(--el-text-color-regular, #606266);
-  cursor: pointer;
   font-size: 12px;
-  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--app-text-tertiary);
+  margin-bottom: 12px;
+  padding: 0 4px;
 }
 
 .toc-item {
@@ -151,29 +137,102 @@ onBeforeUnmount(() => {
 .toc-link {
   border: 0;
   background: transparent;
-  color: var(--el-text-color-regular, #606266);
+  color: var(--app-text-secondary);
   cursor: pointer;
-  font-size: 12px;
-  max-width: 180px;
+  font-size: 13px;
+  width: 100%;
   text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: var(--app-transition);
+}
+
+.toc-link:hover {
+  color: var(--app-primary);
+  background: var(--app-bg-secondary);
+}
+
+.toc-toggle-btn {
+  position: absolute;
+  left: -24px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 48px;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border);
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--app-text-tertiary);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.toc-toggle-btn:hover {
+  background: var(--app-bg-hover);
+  color: var(--app-text-primary);
+}
+
+.preview-switch-enter-active,
+.preview-switch-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.preview-switch-enter-from,
+.preview-switch-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
 }
 
 .content {
   height: 100%;
   overflow: auto;
-  padding: 0 16px 0 16px;
+  padding: 32px 24px;
+  max-width: 800px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.toc.collapsed .toc-items {
-  display: none;
+.content::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.content.show-scrollbar {
+  scrollbar-width: thin;
+  -ms-overflow-style: auto;
+}
+
+.content.show-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.content.show-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.content.show-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--app-border);
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.content.show-scrollbar:hover::-webkit-scrollbar-thumb {
+  opacity: 1;
 }
 
 .preview-root.dark .markdown-body {
   background-color: transparent !important;
-  color: var(--el-text-color-regular) !important;
+  color: var(--app-text-secondary) !important;
 }
 
 .preview-root.dark .markdown-body h1,
@@ -182,31 +241,32 @@ onBeforeUnmount(() => {
 .preview-root.dark .markdown-body h4,
 .preview-root.dark .markdown-body h5,
 .preview-root.dark .markdown-body h6 {
-  color: var(--el-text-color-primary) !important;
+  color: var(--app-text-primary) !important;
 }
 
 .preview-root.dark .markdown-body p,
 .preview-root.dark .markdown-body li {
-  color: var(--el-text-color-regular) !important;
+  color: var(--app-text-secondary) !important;
 }
 
 .preview-root.dark .markdown-body a {
-  color: var(--el-color-primary) !important;
+  color: var(--app-primary-light) !important;
 }
 
 .preview-root.dark .markdown-body blockquote {
-  color: var(--el-text-color-secondary) !important;
+  color: var(--app-text-secondary) !important;
+  background: var(--app-bg-secondary) !important;
 }
 
 .preview-root.dark .markdown-body pre,
 .preview-root.dark .markdown-body code {
-  background-color: rgba(0, 0, 0, 0.3) !important;
-  color: var(--el-text-color-primary) !important;
+  background-color: var(--app-bg-secondary) !important;
+  color: var(--app-text-primary) !important;
 }
 
 .preview-root:not(.dark) .markdown-body {
-  background-color: var(--el-bg-color-page, #fff) !important;
-  color: var(--el-text-color-regular, #606266) !important;
+  background-color: transparent !important;
+  color: var(--app-text-secondary) !important;
 }
 
 .preview-root:not(.dark) .markdown-body h1,
@@ -219,35 +279,34 @@ onBeforeUnmount(() => {
 .preview-root:not(.dark) .markdown-body li,
 .preview-root:not(.dark) .markdown-body a,
 .preview-root:not(.dark) .markdown-body blockquote {
-  color: var(--el-text-color-regular, #606266) !important;
+  color: var(--app-text-secondary) !important;
 }
 
 .preview-root:not(.dark) .markdown-body pre,
 .preview-root:not(.dark) .markdown-body code {
-  background-color: var(--el-fill-color-lighter, #f5f7fa) !important;
-  color: var(--el-text-color-primary, #303133) !important;
+  background-color: var(--app-bg-secondary) !important;
+  color: var(--app-text-primary) !important;
 }
 
 .preview-root:not(.dark) .markdown-body table {
-  color: var(--el-text-color-regular, #606266) !important;
+  color: var(--app-text-secondary) !important;
 }
 
 .preview-root:not(.dark) .markdown-body th,
 .preview-root:not(.dark) .markdown-body td {
-  border-color: var(--el-border-color-lighter, #ebeef5) !important;
+  border-color: var(--app-border) !important;
 }
 
 .preview-root:not(.dark) .markdown-body hr {
-  border-top-color: var(--el-border-color-lighter, #ebeef5) !important;
+  border-top-color: var(--app-border) !important;
 }
 
 .preview-root:not(.dark) .toc {
-  background: var(--el-bg-color-page, #fff) !important;
+  background: var(--app-bg-primary) !important;
 }
 
-.preview-root:not(.dark) .toc-link,
-.preview-root:not(.dark) .toc-toggle {
-  color: var(--el-text-color-regular, #606266) !important;
+.preview-root:not(.dark) .toc-link {
+  color: var(--app-text-secondary) !important;
 }
 </style>
 

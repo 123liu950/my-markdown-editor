@@ -1,17 +1,5 @@
 <template>
-  <div class="editor">
-    <div class="toolbar">
-      <el-button size="small" @click="triggerImage">插入图片</el-button>
-      <el-button size="small" @click="exportPdf">导出 PDF</el-button>
-      <input
-        ref="fileInputRef"
-        type="file"
-        accept="image/*"
-        class="file-input"
-        @change="handleFileChange"
-      />
-    </div>
-
+  <div class="editor" @mouseenter="onEditorHover(true)" @mouseleave="onEditorHover(false)">
     <div class="editor-body">
       <el-input
         ref="inputRef"
@@ -19,27 +7,26 @@
         :rows="22"
         :modelValue="content"
         @update:modelValue="handleInput"
+        @click="captureSelection"
+        @keyup="captureSelection"
       />
     </div>
   </div>
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
-import { renderMarkdown } from '../lib/markdown'
+import { nextTick, onBeforeUnmount, ref, watch, onMounted } from 'vue'
 
 const props = defineProps({
   content: { type: String, default: '' },
   noteId: { type: [String, null], default: null },
-  noteTitle: { type: String, default: '' }
+  noteTitle: { type: String, default: '' },
+  selection: { type: Object, default: () => ({ start: 0, end: 0 }) }
 })
 
-const emit = defineEmits(['update:content', 'request-save'])
+const emit = defineEmits(['update:content', 'request-save', 'insert-markdown', 'update:selection'])
 
 const inputRef = ref(null)
-const fileInputRef = ref(null)
-const selection = ref({ start: 0, end: 0 })
 
 let debounceTimer = null
 let periodicTimer = null
@@ -90,82 +77,18 @@ function getTextareaEl() {
 function captureSelection() {
   const ta = getTextareaEl()
   if (!ta) return
-  selection.value = {
+  const sel = {
     start: ta.selectionStart ?? 0,
     end: ta.selectionEnd ?? 0
   }
+  emit('update:selection', sel)
 }
 
-function insertMarkdown(markdown) {
-  const text = String(props.content || '')
-  const start = selection.value.start
-  const end = selection.value.end
-  const before = text.slice(0, start)
-  const after = text.slice(end)
-  const next = `${before}${markdown}${after}`
-  handleInput(next)
-
-  nextTick(() => {
-    const ta = getTextareaEl()
-    if (!ta) return
-    const pos = start + markdown.length
-    ta.focus()
-    ta.setSelectionRange(pos, pos)
-  })
-}
-
-function triggerImage() {
-  if (!props.noteId) return
-  captureSelection()
-  fileInputRef.value?.click()
-}
-
-function handleFileChange(e) {
-  const file = e.target.files?.[0]
-  if (!file) return
-  const reader = new FileReader()
-  reader.onload = () => {
-    const base64 = String(reader.result || '')
-    if (!base64) return
-    const insert = `![image](${base64})`
-    insertMarkdown(insert)
+function onEditorHover(isHover) {
+  const editor = document.querySelector('.editor')
+  if (editor) {
+    editor.classList.toggle('show-scrollbar', isHover)
   }
-  reader.readAsDataURL(file)
-  e.target.value = ''
-}
-
-function escapeHtml(s) {
-  return String(s || '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-}
-
-function exportPdf() {
-  const noteTitle = props.noteTitle || 'Markdown 笔记'
-  const result = renderMarkdown(props.content)
-  const w = window.open('', '_blank')
-  if (!w) {
-    ElMessage.warning('浏览器拦截了弹窗，无法导出 PDF')
-    return
-  }
-
-  w.document.open()
-  w.document.write(`<!doctype html><html><head><meta charset="UTF-8"/><title>${escapeHtml(noteTitle)}</title></head><body></body></html>`)
-
-  const head = w.document.head
-  Array.from(document.querySelectorAll('style, link[rel="stylesheet"]')).forEach((node) => {
-    head.appendChild(node.cloneNode(true))
-  })
-
-  w.document.body.innerHTML = `<h1 style="margin:0 0 16px;font-size:20px;">${escapeHtml(noteTitle)}</h1><div class="markdown-body">${result.html}</div>`
-  w.document.close()
-  w.focus()
-  setTimeout(() => {
-    w.print()
-  }, 200)
 }
 
 watch(
@@ -190,23 +113,42 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-.toolbar {
-  flex-shrink: 0;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
-  background: var(--el-bg-color-page, #fff);
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.file-input {
-  display: none;
-}
-
 .editor-body {
   flex: 1;
-  overflow: hidden;
+  overflow: auto;
+  padding: 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.editor-body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.editor.show-scrollbar .editor-body {
+  scrollbar-width: thin;
+  -ms-overflow-style: auto;
+}
+
+.editor.show-scrollbar .editor-body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.editor.show-scrollbar .editor-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editor.show-scrollbar .editor-body::-webkit-scrollbar-thumb {
+  background: var(--app-border);
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.editor.show-scrollbar:hover .editor-body::-webkit-scrollbar-thumb {
+  opacity: 1;
 }
 
 .editor-body :deep(.el-textarea) {
@@ -216,6 +158,43 @@ onBeforeUnmount(() => {
 .editor-body :deep(.el-textarea__inner) {
   height: 100%;
   resize: none;
+  border: none !important;
+  padding: 24px;
+  font-family: 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--app-text-primary);
+  background: var(--app-bg-primary);
+  caret-color: var(--app-primary);
+  overflow: auto;
+}
+
+.editor-body :deep(.el-textarea__inner::-webkit-scrollbar) {
+  width: 0;
+  height: 0;
+}
+
+.editor.show-scrollbar .editor-body :deep(.el-textarea__inner::-webkit-scrollbar) {
+  width: 8px;
+  height: 8px;
+}
+
+.editor.show-scrollbar .editor-body :deep(.el-textarea__inner::-webkit-scrollbar-thumb) {
+  background: var(--app-border);
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.editor.show-scrollbar:hover .editor-body :deep(.el-textarea__inner::-webkit-scrollbar-thumb) {
+  opacity: 1;
+}
+
+.editor-body :deep(.el-textarea__inner:focus) {
+  outline: none;
+}
+
+.editor-body :deep(.el-textarea__inner::placeholder) {
+  color: var(--app-text-tertiary);
 }
 </style>
-

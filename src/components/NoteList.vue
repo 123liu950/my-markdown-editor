@@ -32,16 +32,19 @@
             @keyup.esc="cancelEdit"
             @blur="commitEdit(n.id)"
           />
-          <el-button
+          <span
             v-else
-            text
-            class="title"
+            class="title-text"
             @click="$emit('select', n.id)"
             @dblclick="startEdit(n)"
           >
             {{ n.title }}
+          </span>
+          <el-button type="danger" size="small" class="delete-btn" @click="handleDelete(n.id)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/>
+            </svg>
           </el-button>
-          <el-button link type="danger" size="small" @click="handleDelete(n.id)">删除</el-button>
         </div>
       </div>
     </div>
@@ -119,40 +122,100 @@ function commitEdit(id) {
 
 <style scoped>
 .note-list {
-  height: auto;
-  flex: 1;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .header {
-  padding: 0 12px 12px;
-  border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
+  padding: 12px;
+  border-bottom: 1px solid var(--app-border-light);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.header :deep(.el-button) {
+  width: 100%;
+  background: var(--app-primary) !important;
+  border-color: var(--app-primary) !important;
+  color: white !important;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: var(--app-radius);
+  transition: var(--app-transition);
+}
+
+.header :deep(.el-button:hover) {
+  background: var(--app-primary-dark) !important;
+  border-color: var(--app-primary-dark) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--app-shadow);
 }
 
 .search {
   width: 100%;
 }
 
+.search :deep(.el-input__wrapper) {
+  background: var(--app-bg-secondary);
+  border: 1px solid transparent;
+  border-radius: var(--app-radius);
+  box-shadow: none;
+  transition: var(--app-transition);
+}
+
+.search :deep(.el-input__wrapper:hover) {
+  border-color: var(--app-border);
+}
+
+.search :deep(.el-input__wrapper.is-focus) {
+  border-color: var(--app-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.search :deep(.el-input__inner) {
+  color: var(--app-text-primary);
+}
+
+.search :deep(.el-input__inner::placeholder) {
+  color: var(--app-text-tertiary);
+}
+
 .empty {
-  padding: 16px 12px;
-  color: var(--el-text-color-secondary, #909399);
+  padding: 24px 12px;
+  color: var(--app-text-tertiary);
+  text-align: center;
+  font-size: 13px;
 }
 
 .items {
   flex: 1;
   overflow: auto;
+  padding: 8px;
 }
 
 .item {
-  padding: 8px 12px;
+  padding: 10px 12px;
+  margin-bottom: 2px;
+  border-radius: var(--app-radius);
+  transition: var(--app-transition);
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--app-bg-secondary);
 }
 
 .item.active {
-  background: var(--el-fill-color-lighter, #f5f7fa);
+  background: rgba(79, 70, 229, 0.08);
+}
+
+.item.active .title-text {
+  color: var(--app-primary) !important;
+  font-weight: 600;
 }
 
 .row {
@@ -162,15 +225,62 @@ function commitEdit(id) {
   gap: 8px;
 }
 
-.title {
-  max-width: 190px;
+.title-text {
+  flex: 1;
+  max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  color: var(--app-text-primary);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.4;
+  transition: var(--app-transition);
+}
+
+.item:hover .title-text {
+  color: var(--app-text-primary);
+}
+
+.delete-btn {
+  opacity: 0;
+  transition: var(--app-transition);
+  background: transparent !important;
+  border: none !important;
+  padding: 4px 6px !important;
+  border-radius: 4px !important;
+}
+
+.delete-btn:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
+}
+
+.delete-btn svg {
+  color: var(--app-text-tertiary);
+  transition: var(--app-transition);
+}
+
+.delete-btn:hover svg {
+  color: #ef4444;
+}
+
+.item:hover .delete-btn {
+  opacity: 1;
 }
 
 .title-input {
-  width: 190px;
+  flex: 1;
+  max-width: 180px;
+}
+
+.title-input :deep(.el-input__wrapper) {
+  background: white;
+  border: 1px solid var(--app-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.title-input :deep(.el-input__inner) {
+  color: var(--app-text-primary);
 }
 </style>
 
